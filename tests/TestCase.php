@@ -11,7 +11,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function authHeadersFor(User $user)
     {
-        $token = auth('api')->login($user);
+        $token = auth('api')->tokenById($user->id);
 
         return [
             'Authorization' => 'Bearer ' . $token,
