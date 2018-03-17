@@ -16,4 +16,9 @@ Route::prefix('v1')->namespace('Api\V1')->group(function () {
             Route::post('refresh', 'AuthController@refresh');
         });
     });
+
+    Route::middleware('auth:api')->group(function () {
+        Route::get('profile', 'ProfileController@show');
+        Route::put('profile', 'ProfileController@update');
+    });
 });
