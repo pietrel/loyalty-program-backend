@@ -72,4 +72,36 @@ class AuthTest extends TestCase
         $logoutResponse->assertStatus(200)
             ->assertJson(['message' => 'Successfully logged out.']);
     }
+
+    public function testLoginFailsWithInvalidCredentials()
+    {
+        factory(User::class)->create([
+            'email' => 'member@example.com',
+            'password' => Hash::make('correct-password'),
+        ]);
+
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => 'member@example.com',
+            'password' => 'wrong-password',
+        ]);
+
+        $response->assertStatus(401)
+            ->assertHeader('X-Clacks-Overhead', 'GNU Terry Pratchett')
+            ->assertJson(['message' => 'Invalid credentials.']);
+    }
+
+    public function testRegistrationRejectsDuplicateEmail()
+    {
+        factory(User::class)->create(['email' => 'taken@example.com']);
+
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Duplicate User',
+            'email' => 'taken@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
 }
