@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Models\Tier;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Str;
@@ -19,6 +20,7 @@ class User extends Authenticatable implements JWTSubject
         'referral_code',
         'referred_by',
         'points_balance',
+        'tier_id',
     ];
 
     protected $hidden = [
@@ -68,5 +70,10 @@ class User extends Authenticatable implements JWTSubject
     public function referrals()
     {
         return $this->hasMany(User::class, 'referred_by');
+    }
+
+    public function tier()
+    {
+        return $this->belongsTo(Tier::class);
     }
 }
