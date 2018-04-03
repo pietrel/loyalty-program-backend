@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Models\PointTransaction;
 use App\Models\Tier;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -75,5 +76,10 @@ class User extends Authenticatable implements JWTSubject
     public function tier()
     {
         return $this->belongsTo(Tier::class);
+    }
+
+    public function pointTransactions()
+    {
+        return $this->hasMany(PointTransaction::class);
     }
 }
