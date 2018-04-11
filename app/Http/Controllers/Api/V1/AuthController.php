@@ -6,11 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
+use App\Models\Tier;
+use App\Services\PointsService;
 use App\User;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    protected $pointsService;
+
+    public function __construct(PointsService $pointsService)
+    {
+        $this->pointsService = $pointsService;
+    }
+
     public function register(RegisterRequest $request)
     {
         $referrer = null;
@@ -18,14 +27,22 @@ class AuthController extends Controller
             $referrer = User::where('referral_code', $request->input('referral_code'))->first();
         }
 
+        $baseTier = Tier::resolveForPoints(0);
+
         $user = User::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'password' => Hash::make($request->input('password')),
             'phone' => $request->input('phone'),
             'referred_by' => $referrer ? $referrer->id : null,
+            'tier_id' => $baseTier ? $baseTier->id : null,
         ]);
 
+        if ($referrer) {
+            $this->pointsService->awardReferralBonus($referrer, $user);
+        }
+
+        $user->load('tier');
         $token = auth('api')->login($user);
 
         return $this->respondWithToken($token, $user, 201);
@@ -41,7 +58,10 @@ class AuthController extends Controller
             ], 401);
         }
 
-        return $this->respondWithToken($token, auth('api')->user());
+        $user = auth('api')->user();
+        $user->load('tier');
+
+        return $this->respondWithToken($token, $user);
     }
 
     public function logout()
@@ -56,8 +76,10 @@ class AuthController extends Controller
     public function refresh()
     {
         $token = auth('api')->refresh();
+        $user = auth('api')->user();
+        $user->load('tier');
 
-        return $this->respondWithToken($token, auth('api')->user());
+        return $this->respondWithToken($token, $user);
     }
 
     protected function respondWithToken($token, User $user = null, $status = 200)
