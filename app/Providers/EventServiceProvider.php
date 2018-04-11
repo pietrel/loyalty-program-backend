@@ -2,21 +2,20 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Event;
+use App\Events\PointsEarned;
+use App\Listeners\RecalculateUserTier;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider
 {
-
     protected $listen = [
-        'App\Events\Event' => [
-            'App\Listeners\EventListener',
+        PointsEarned::class => [
+            RecalculateUserTier::class,
         ],
     ];
 
     public function boot()
     {
         parent::boot();
-
-            }
+    }
 }

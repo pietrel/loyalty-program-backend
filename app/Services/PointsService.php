@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\PointsEarned;
 use App\Exceptions\LoyaltyRuleException;
 use App\Models\CheckIn;
 use App\Models\PointTransaction;
@@ -29,7 +30,7 @@ class PointsService
         $referenceId = null,
         Carbon $expiresAt = null
     ) {
-        return DB::transaction(function () use ($user, $type, $amount, $description, $referenceId, $expiresAt) {
+        $transaction = DB::transaction(function () use ($user, $type, $amount, $description, $referenceId, $expiresAt) {
             $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
 
             $transaction = PointTransaction::create([
@@ -48,6 +49,12 @@ class PointsService
 
             return $transaction;
         });
+
+        if (in_array($type, [PointTransaction::TYPE_EARN, PointTransaction::TYPE_BONUS], true) && (int) $amount > 0) {
+            event(new PointsEarned($user, $transaction));
+        }
+
+        return $transaction;
     }
 
     public function earnFromReceipt(User $user, $spendAmount, $referenceId, $description = null)
