@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'referral_code' => $this->referral_code,
             'points_balance' => (int) $this->points_balance,
+            'tier' => $this->tier ? new TierResource($this->tier) : null,
             'created_at' => $this->created_at ? $this->created_at->toIso8601String() : null,
             'updated_at' => $this->updated_at ? $this->updated_at->toIso8601String() : null,
         ];

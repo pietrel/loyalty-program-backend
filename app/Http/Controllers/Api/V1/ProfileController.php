@@ -12,6 +12,7 @@ class ProfileController extends Controller
     public function show()
     {
         $user = auth('api')->user();
+        $user->load('tier');
 
         return new UserResource($user);
     }
@@ -27,6 +28,6 @@ class ProfileController extends Controller
 
         $user->update($data);
 
-        return new UserResource($user->fresh());
+        return new UserResource($user->fresh('tier'));
     }
 }
