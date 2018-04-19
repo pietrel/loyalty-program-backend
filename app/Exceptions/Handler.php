@@ -7,9 +7,9 @@ use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 
 class Handler extends ExceptionHandler
 {
-
     protected $dontReport = [
-            ];
+        LoyaltyRuleException::class,
+    ];
 
     protected $dontFlash = [
         'password',
@@ -23,6 +23,12 @@ class Handler extends ExceptionHandler
 
     public function render($request, Exception $exception)
     {
+        if ($exception instanceof LoyaltyRuleException) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], $exception->getStatusCode());
+        }
+
         return parent::render($request, $exception);
     }
 }

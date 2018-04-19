@@ -17,8 +17,18 @@ Route::prefix('v1')->namespace('Api\V1')->group(function () {
         });
     });
 
+    Route::get('tiers', 'TierController@index');
+    Route::get('tiers/{tier}', 'TierController@show');
+
     Route::middleware('auth:api')->group(function () {
         Route::get('profile', 'ProfileController@show');
         Route::put('profile', 'ProfileController@update');
+
+        Route::prefix('points')->group(function () {
+            Route::get('transactions', 'PointsController@index');
+            Route::post('receipts', 'PointsController@submitReceipt');
+            Route::post('check-ins', 'PointsController@checkIn');
+            Route::post('promo-codes', 'PointsController@redeemPromoCode');
+        });
     });
 });
