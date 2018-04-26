@@ -148,5 +148,11 @@ class PointsEarningTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonCount(2, 'data')
             ->assertJsonStructure(['data', 'links', 'meta']);
+
+        $filtered = $this->withHeaders($this->authHeadersFor($user))
+            ->getJson('/api/v1/points/transactions?type=bonus');
+
+        $filtered->assertStatus(200)
+            ->assertJsonCount(0, 'data');
     }
 }

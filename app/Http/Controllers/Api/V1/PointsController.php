@@ -26,11 +26,14 @@ class PointsController extends Controller
         $user = auth('api')->user();
         $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
 
-        $transactions = $user->pointTransactions()
-            ->orderBy('id', 'desc')
-            ->paginate($perPage);
+        $query = $user->pointTransactions()->orderBy('id', 'desc');
 
-        return PointTransactionResource::collection($transactions);
+        $type = $request->query('type');
+        if (in_array($type, ['earn', 'redeem', 'expire', 'bonus'], true)) {
+            $query->where('type', $type);
+        }
+
+        return PointTransactionResource::collection($query->paginate($perPage));
     }
 
     public function submitReceipt(SubmitReceiptRequest $request)
