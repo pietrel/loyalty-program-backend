@@ -4,6 +4,7 @@ namespace App;
 
 use App\Models\CheckIn;
 use App\Models\PointTransaction;
+use App\Models\Redemption;
 use App\Models\Tier;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -87,5 +88,10 @@ class User extends Authenticatable implements JWTSubject
     public function checkIns()
     {
         return $this->hasMany(CheckIn::class);
+    }
+
+    public function redemptions()
+    {
+        return $this->hasMany(Redemption::class);
     }
 }
