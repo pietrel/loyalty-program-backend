@@ -9,5 +9,6 @@ class DatabaseSeeder extends Seeder
         $this->call(TiersTableSeeder::class);
         $this->call(UsersTableSeeder::class);
         $this->call(PromoCodesTableSeeder::class);
+        $this->call(RewardsTableSeeder::class);
     }
 }
