@@ -20,6 +20,9 @@ Route::prefix('v1')->namespace('Api\V1')->group(function () {
     Route::get('tiers', 'TierController@index');
     Route::get('tiers/{tier}', 'TierController@show');
 
+    Route::get('rewards', 'RewardController@index');
+    Route::get('rewards/{reward}', 'RewardController@show');
+
     Route::middleware('auth:api')->group(function () {
         Route::get('profile', 'ProfileController@show');
         Route::put('profile', 'ProfileController@update');
