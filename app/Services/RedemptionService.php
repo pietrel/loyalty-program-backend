@@ -85,7 +85,9 @@ class RedemptionService
     {
         $normalized = strtoupper(trim($voucherCode));
 
-        return DB::transaction(function () use ($normalized, $verifier) {
+        $expired = false;
+
+        $redemption = DB::transaction(function () use ($normalized, $verifier, &$expired) {
             $redemption = Redemption::where('voucher_code', $normalized)->lockForUpdate()->first();
 
             if (! $redemption) {
@@ -102,7 +104,9 @@ class RedemptionService
                     $redemption->save();
                 }
 
-                throw new LoyaltyRuleException('Voucher has expired.', 422);
+                $expired = true;
+
+                return $redemption;
             }
 
             $redemption->status = Redemption::STATUS_USED;
@@ -112,5 +116,11 @@ class RedemptionService
 
             return $redemption->load(['reward', 'user']);
         });
+
+        if ($expired) {
+            throw new LoyaltyRuleException('Voucher has expired.', 422);
+        }
+
+        return $redemption;
     }
 }
