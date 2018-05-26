@@ -59,6 +59,15 @@ class PointsService
 
     public function earnFromReceipt(User $user, $spendAmount, $referenceId, $description = null)
     {
+        $duplicate = PointTransaction::where('user_id', $user->id)
+            ->where('type', PointTransaction::TYPE_EARN)
+            ->where('reference_id', $referenceId)
+            ->exists();
+
+        if ($duplicate) {
+            throw new LoyaltyRuleException('Receipt has already been submitted.', 409);
+        }
+
         $points = $this->calculatePointsForSpend($spendAmount, $user->tier);
 
         if ($points <= 0) {

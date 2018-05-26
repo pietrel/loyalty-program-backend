@@ -47,6 +47,15 @@ class PointsEarningTest extends TestCase
             'amount' => 500,
             'reference_id' => 'RCP-1001',
         ]);
+
+        $duplicate = $this->withHeaders($this->authHeadersFor($user))
+            ->postJson('/api/v1/points/receipts', [
+                'spend_amount' => 40.00,
+                'reference_id' => 'RCP-1001',
+            ]);
+
+        $duplicate->assertStatus(409)
+            ->assertJson(['message' => 'Receipt has already been submitted.']);
     }
 
     public function testCustomerCanCheckInOncePerDay()
