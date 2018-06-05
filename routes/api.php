@@ -38,7 +38,7 @@ Route::prefix('v1')->namespace('Api\V1')->group(function () {
         Route::get('redemptions', 'RedemptionController@index');
         Route::get('redemptions/{redemption}', 'RedemptionController@show');
 
-        Route::prefix('merchant')->group(function () {
+        Route::prefix('merchant')->middleware('role:admin|merchant')->group(function () {
             Route::post('vouchers/verify', 'MerchantVoucherController@verify');
             Route::post('vouchers/redeem', 'MerchantVoucherController@redeem');
         });
