@@ -7,15 +7,35 @@ use App\Models\Reward;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class MerchantVoucherTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testMerchantCanVerifyAndMarkVoucherAsUsed()
+    protected function setUp()
+    {
+        parent::setUp();
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'api']);
+        Role::firstOrCreate(['name' => 'merchant', 'guard_name' => 'api']);
+        Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'api']);
+    }
+
+    protected function createMerchant()
     {
         $merchant = factory(User::class)->create();
+        $merchant->assignRole('merchant');
+
+        return $merchant;
+    }
+
+    public function testMerchantCanVerifyAndMarkVoucherAsUsed()
+    {
+        $merchant = $this->createMerchant();
         $customer = factory(User::class)->create();
         $reward = factory(Reward::class)->create(['title' => 'Free Pastry']);
 
@@ -72,7 +92,7 @@ class MerchantVoucherTest extends TestCase
 
     public function testExpiredVoucherCannotBeRedeemedAtPos()
     {
-        $merchant = factory(User::class)->create();
+        $merchant = $this->createMerchant();
 
         $redemption = factory(Redemption::class)->create([
             'voucher_code' => 'VCH-EXPIRED001',
@@ -93,7 +113,7 @@ class MerchantVoucherTest extends TestCase
 
     public function testUnknownVoucherCodeReturnsNotFound()
     {
-        $merchant = factory(User::class)->create();
+        $merchant = $this->createMerchant();
 
         $response = $this->withHeaders($this->authHeadersFor($merchant))
             ->postJson('/api/v1/merchant/vouchers/verify', [
@@ -102,5 +122,18 @@ class MerchantVoucherTest extends TestCase
 
         $response->assertStatus(404)
             ->assertJson(['message' => 'Voucher code not found.']);
+    }
+
+    public function testCustomerWithoutMerchantRoleIsForbiddenFromPosEndpoints()
+    {
+        $customer = factory(User::class)->create();
+        $customer->assignRole('customer');
+
+        $response = $this->withHeaders($this->authHeadersFor($customer))
+            ->postJson('/api/v1/merchant/vouchers/verify', [
+                'voucher_code' => 'VCH-ANYCODE123',
+            ]);
+
+        $response->assertStatus(403);
     }
 }

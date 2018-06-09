@@ -11,7 +11,7 @@ class UsersTableSeeder extends Seeder
     {
         $bronze = Tier::where('name', 'Bronze')->first();
 
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@loyalty.local'],
             [
                 'name' => 'System Admin',
@@ -20,8 +20,9 @@ class UsersTableSeeder extends Seeder
                 'tier_id' => $bronze ? $bronze->id : null,
             ]
         );
+        $admin->syncRoles(['admin']);
 
-        User::firstOrCreate(
+        $merchant = User::firstOrCreate(
             ['email' => 'merchant@loyalty.local'],
             [
                 'name' => 'Store Merchant',
@@ -30,8 +31,9 @@ class UsersTableSeeder extends Seeder
                 'tier_id' => $bronze ? $bronze->id : null,
             ]
         );
+        $merchant->syncRoles(['merchant']);
 
-        User::firstOrCreate(
+        $customer = User::firstOrCreate(
             ['email' => 'customer@loyalty.local'],
             [
                 'name' => 'Sample Customer',
@@ -40,5 +42,6 @@ class UsersTableSeeder extends Seeder
                 'tier_id' => $bronze ? $bronze->id : null,
             ]
         );
+        $customer->syncRoles(['customer']);
     }
 }
