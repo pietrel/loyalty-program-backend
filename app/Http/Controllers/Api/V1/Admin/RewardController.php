@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreRewardRequest;
 use App\Http\Requests\Admin\UpdateRewardRequest;
 use App\Http\Resources\RewardResource;
 use App\Models\Reward;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class RewardController extends Controller
@@ -21,14 +22,20 @@ class RewardController extends Controller
 
     public function store(StoreRewardRequest $request)
     {
-        $reward = Reward::create($request->only([
+        $data = $request->only([
             'title',
             'description',
             'points_cost',
             'stock_quantity',
             'valid_until',
             'is_active',
-        ]));
+        ]);
+
+        if (! empty($data['valid_until'])) {
+            $data['valid_until'] = Carbon::parse($data['valid_until']);
+        }
+
+        $reward = Reward::create($data);
 
         return (new RewardResource($reward))
             ->response()
@@ -42,14 +49,20 @@ class RewardController extends Controller
 
     public function update(UpdateRewardRequest $request, Reward $reward)
     {
-        $reward->update($request->only([
+        $data = $request->only([
             'title',
             'description',
             'points_cost',
             'stock_quantity',
             'valid_until',
             'is_active',
-        ]));
+        ]);
+
+        if (! empty($data['valid_until'])) {
+            $data['valid_until'] = Carbon::parse($data['valid_until']);
+        }
+
+        $reward->update($data);
 
         return new RewardResource($reward->fresh());
     }
