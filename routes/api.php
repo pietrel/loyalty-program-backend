@@ -42,5 +42,10 @@ Route::prefix('v1')->namespace('Api\V1')->group(function () {
             Route::post('vouchers/verify', 'MerchantVoucherController@verify');
             Route::post('vouchers/redeem', 'MerchantVoucherController@redeem');
         });
+
+        Route::prefix('admin')->namespace('Admin')->middleware('role:admin')->group(function () {
+            Route::apiResource('rewards', 'RewardController');
+            Route::apiResource('tiers', 'TierController');
+        });
     });
 });
