@@ -8,8 +8,10 @@ Route::prefix('v1')->namespace('Api\V1')->group(function () {
     });
 
     Route::prefix('auth')->group(function () {
-        Route::post('register', 'AuthController@register');
-        Route::post('login', 'AuthController@login');
+        Route::middleware('throttle:15,1')->group(function () {
+            Route::post('register', 'AuthController@register');
+            Route::post('login', 'AuthController@login');
+        });
 
         Route::middleware('auth:api')->group(function () {
             Route::post('logout', 'AuthController@logout');
