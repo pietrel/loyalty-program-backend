@@ -28,7 +28,6 @@ class Kernel extends HttpKernel
 
         'api' => [
             \App\Http\Middleware\ForceJsonResponse::class,
-            'throttle:60,1',
             'bindings',
         ],
     ];

@@ -3,27 +3,31 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->namespace('Api\V1')->group(function () {
-    Route::get('health', function () {
-        return response()->json(['status' => 'ok']);
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('health', function () {
+            return response()->json(['status' => 'ok']);
+        });
+
+        Route::get('tiers', 'TierController@index');
+        Route::get('tiers/{tier}', 'TierController@show');
+
+        Route::get('rewards', 'RewardController@index');
+        Route::get('rewards/{reward}', 'RewardController@show');
     });
 
     Route::prefix('auth')->group(function () {
-        Route::post('register', 'AuthController@register');
-        Route::post('login', 'AuthController@login');
+        Route::middleware('throttle:15,1')->group(function () {
+            Route::post('register', 'AuthController@register');
+            Route::post('login', 'AuthController@login');
+        });
 
-        Route::middleware('auth:api')->group(function () {
+        Route::middleware(['throttle:60,1', 'auth:api'])->group(function () {
             Route::post('logout', 'AuthController@logout');
             Route::post('refresh', 'AuthController@refresh');
         });
     });
 
-    Route::get('tiers', 'TierController@index');
-    Route::get('tiers/{tier}', 'TierController@show');
-
-    Route::get('rewards', 'RewardController@index');
-    Route::get('rewards/{reward}', 'RewardController@show');
-
-    Route::middleware('auth:api')->group(function () {
+    Route::middleware(['throttle:60,1', 'auth:api'])->group(function () {
         Route::get('profile', 'ProfileController@show');
         Route::put('profile', 'ProfileController@update');
 
