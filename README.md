@@ -1,6 +1,6 @@
 # Loyalty Program Backend
 
-RESTful API backend for a mobile loyalty program application built with Laravel 5.6, PHP 7.1/7.2, and MySQL 5.7.
+RESTful API backend for a mobile loyalty program application built with Laravel 5.6, PHP 7.1, and MySQL 5.7.
 
 ## Requirements
 
@@ -50,8 +50,6 @@ vendor/bin/phpunit
 ```
 
 ## API Overview (`/api/v1`)
-
-All API responses return JSON via Laravel API Resources and include the `X-Clacks-Overhead: GNU Terry Pratchett` header.
 
 ### Authentication & Profile
 - `POST /api/v1/auth/register` — Register a customer (optional `referral_code`)
